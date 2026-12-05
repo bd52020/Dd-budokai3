@@ -1,0 +1,25 @@
+name: Build Android APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip Project
+        run: unzip -o b3ps2_android_app.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build Debug APK
+        run: |
+          if [ -d "b3ps2_android_app" ]; then cd b3ps2_android_app; fi
+          if [ -f "gradlew" ]; then chmod +x gradlew && ./gradlew assembleDebug; else gradle assembleDebug; fi
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Budokai3-Port-APK
+          path: "**/app/build/outputs/apk/debug/*.apk"
